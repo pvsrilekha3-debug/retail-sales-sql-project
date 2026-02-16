@@ -20,6 +20,22 @@ FROM orders
 GROUP BY "Customer ID", "Customer Name"
 ORDER BY total_sales DESC
 LIMIT 10;
+-- Find the second highest sales value
+SELECT MAX(Sales) AS second_highest_sales
+FROM orders
+WHERE Sales < (SELECT MAX(Sales) FROM orders);
+-- Categorize orders based on profit level
+SELECT
+    "Order ID",
+    Sales,
+    Profit,
+    CASE
+        WHEN Profit < 0 THEN 'Loss'
+        WHEN Profit BETWEEN 0 AND 100 THEN 'Low Profit'
+        ELSE 'High Profit'
+    END AS profit_category
+FROM orders;
+
 -- Sales and profit by region
 SELECT
     Region,
@@ -28,6 +44,15 @@ SELECT
 FROM orders
 GROUP BY Region
 ORDER BY total_sales DESC;
+-- Skip top 5 customers and show the next 5 by sales
+SELECT
+    "Customer Name",
+    ROUND(SUM(Sales), 2) AS total_sales
+FROM orders
+GROUP BY "Customer Name"
+ORDER BY total_sales DESC
+LIMIT 5 OFFSET 5;
+
 -- Sales and profit by category
 SELECT
     Category,
